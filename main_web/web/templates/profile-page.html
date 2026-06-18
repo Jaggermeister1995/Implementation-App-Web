@@ -1,0 +1,937 @@
+{% load static asset_tags %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile Page - System Implementation Platform</title>
+  <meta
+    name="description"
+    content="Kelola profil akun, ubah nama, email, password, dan foto profil."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{% versioned_static 'profile-page.css' %}">
+</head>
+<body>
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a href="{% url back_url_name %}" class="back-button" aria-label="Kembali">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </a>
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75h6l3.75 3.75v12A1.5 1.5 0 0115.75 21h-8.5a1.5 1.5 0 01-1.5-1.5v-14A1.5 1.5 0 017.25 4h.25z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 3.75V7.5h3.75"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 11.25h6.5M8.25 14.25h6.5M8.25 17.25h4.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>System Implementation Platform</h1>
+          <p>Profile Page</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="page-inner">
+      <section class="hero-card" id="profile-top">
+        <div class="hero-avatar">
+          {% if profile_picture_url %}
+            <img src="{{ profile_picture_url }}" alt="Foto profil {{ display_name }}" />
+          {% else %}
+            <span>{{ display_name|first|upper }}</span>
+          {% endif %}
+        </div>
+
+        <div class="hero-content">
+          <span class="hero-badge">Akun Pengguna</span>
+          <h2>{{ display_name }}</h2>
+          <p>Kelola data akun Anda di satu tempat, termasuk nama, email, password, dan foto profil.</p>
+
+          <div class="hero-chips">
+            <span class="hero-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 7.5v9A2.25 2.25 0 0119.5 18.75h-15A2.25 2.25 0 012.25 16.5v-9m19.5 0A2.25 2.25 0 0019.5 5.25h-15A2.25 2.25 0 002.25 7.5m19.5 0v.243a2.25 2.25 0 01-.97 1.855l-7.5 5.25a2.25 2.25 0 01-2.56 0l-7.5-5.25a2.25 2.25 0 01-.97-1.855V7.5"/>
+              </svg>
+              {{ profile_email }}
+            </span>
+
+            {% if active_project_id %}
+              <span class="hero-chip hero-chip-success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/>
+                </svg>
+                {{ active_project_name|default:active_project_id }}
+              </span>
+            {% else %}
+              <span class="hero-chip hero-chip-muted">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 4.5h.008v.008H12v-.008z"/>
+                </svg>
+                Belum ada project aktif
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-hero" id="openProfileModalButton">Edit profil</button>
+            <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="profile-modal" id="profileModal" hidden aria-hidden="true">
+        <div class="profile-modal__backdrop" data-profile-close></div>
+        <div
+          class="profile-modal__panel profile-modal__panel--menu"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profileModalTitle"
+        >
+          <div class="profile-modal__header">
+            <div>
+              <span class="profile-modal__eyebrow">Edit akun</span>
+              <h3 id="profileModalTitle">Pilih yang ingin diubah</h3>
+              <p>Semua fitur edit profil diringkas di sini. Pilih salah satu menu untuk membuka popup input yang sesuai.</p>
+            </div>
+            <button type="button" class="profile-modal__close" id="closeProfileModalButton" aria-label="Tutup edit profil">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="profile-modal__body">
+            <section class="profile-option-list">
+              <button type="button" class="profile-option" data-open-editor="photo-card">
+                <span class="profile-option__icon">01</span>
+                <span class="profile-option__content">
+                  <span class="profile-option__title">Ganti foto profil</span>
+                  <span class="profile-option__description">Ambil gambar lewat kamera atau upload foto baru dari perangkat Anda.</span>
+                </span>
+                <span class="profile-option__arrow" aria-hidden="true">&rsaquo;</span>
+              </button>
+
+              <button type="button" class="profile-option" data-open-editor="name-card">
+                <span class="profile-option__icon">02</span>
+                <span class="profile-option__content">
+                  <span class="profile-option__title">Ganti nama</span>
+                  <span class="profile-option__description">Perbarui nama lengkap yang ditampilkan di akun Anda.</span>
+                </span>
+                <span class="profile-option__arrow" aria-hidden="true">&rsaquo;</span>
+              </button>
+
+              <button type="button" class="profile-option" data-open-editor="email-card">
+                <span class="profile-option__icon">03</span>
+                <span class="profile-option__content">
+                  <span class="profile-option__title">Ganti email</span>
+                  <span class="profile-option__description">Ubah email login yang akan dipakai untuk masuk ke sistem berikutnya.</span>
+                </span>
+                <span class="profile-option__arrow" aria-hidden="true">&rsaquo;</span>
+              </button>
+
+              <button type="button" class="profile-option" data-open-editor="password-card">
+                <span class="profile-option__icon">04</span>
+                <span class="profile-option__content">
+                  <span class="profile-option__title">Ganti password</span>
+                  <span class="profile-option__description">Masukkan password saat ini lalu simpan password baru yang lebih aman.</span>
+                </span>
+                <span class="profile-option__arrow" aria-hidden="true">&rsaquo;</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-modal" id="profileEditorModal" hidden aria-hidden="true">
+        <div class="profile-modal__backdrop" data-editor-close></div>
+        <div
+          class="profile-modal__panel profile-modal__panel--editor"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profileEditorModalTitle"
+        >
+          <div class="profile-modal__header profile-modal__header--editor">
+            <div class="profile-modal__header-copy">
+              <button type="button" class="profile-modal__back" id="backToProfileMenuButton">
+                <span aria-hidden="true">&lsaquo;</span>
+                Kembali ke daftar edit
+              </button>
+              <span class="profile-modal__eyebrow" id="profileEditorEyebrow">Edit profil</span>
+              <h3 id="profileEditorModalTitle">Pilih menu edit</h3>
+              <p id="profileEditorModalDescription">Pilih salah satu item pada popup sebelumnya untuk mulai mengubah data akun Anda.</p>
+            </div>
+            <button type="button" class="profile-modal__close" id="closeProfileEditorButton" aria-label="Tutup popup input profil">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="profile-modal__body">
+            {% if messages %}
+              <section class="message-stack profile-message-stack" aria-live="polite">
+                {% for message in messages %}
+                  <div class="message message-{{ message.tags|default:'info' }}">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              </section>
+            {% endif %}
+
+            <div class="profile-editor-shell">
+              <article class="panel panel-photo profile-editor-panel" data-editor-panel="photo-card" hidden>
+                <div class="panel-heading">
+                  <h3>Foto Profil</h3>
+                  <p>Gunakan kamera untuk mengambil foto profil baru atau unggah file yang sudah ada.</p>
+                </div>
+
+                <div class="photo-preview">
+                  {% if profile_picture_url %}
+                    <img src="{{ profile_picture_url }}" alt="Preview foto profil {{ display_name }}" />
+                  {% else %}
+                    <div class="photo-fallback">{{ display_name|first|upper }}</div>
+                  {% endif %}
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="photoForm">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_photo" />
+                  <input type="hidden" name="section" value="photo-card" />
+                  <input type="file" name="profile_picture" id="profilePictureInput" accept="image/*" hidden />
+
+                  <div class="photo-actions">
+                    <button type="button" class="btn btn-secondary" id="openCameraButton">Ambil gambar</button>
+                    <button type="button" class="btn btn-primary" id="openUploadButton">Upload gambar</button>
+                  </div>
+
+                  <p class="helper-text">Tombol Ambil gambar akan membuka popup kamera. Setelah crop selesai, foto langsung bisa disimpan ke profil Anda.</p>
+                </form>
+              </article>
+
+              <article class="panel profile-editor-panel" data-editor-panel="name-card" hidden>
+                <div class="panel-heading">
+                  <h3>Ganti Nama</h3>
+                  <p>Ubah nama yang tampil pada akun Anda.</p>
+                </div>
+
+                <form method="post" class="profile-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_name" />
+                  <input type="hidden" name="section" value="name-card" />
+
+                  <label for="fullName">Nama lengkap</label>
+                  <input
+                    type="text"
+                    id="fullName"
+                    name="full_name"
+                    value="{{ display_name }}"
+                    placeholder="Masukkan nama lengkap"
+                    required
+                  />
+
+                  <button type="submit" class="btn btn-primary">Simpan nama</button>
+                </form>
+              </article>
+
+              <article class="panel profile-editor-panel" data-editor-panel="email-card" hidden>
+                <div class="panel-heading">
+                  <h3>Ganti Email</h3>
+                  <p>Perbarui email yang digunakan untuk login ke sistem.</p>
+                </div>
+
+                <form method="post" class="profile-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_email" />
+                  <input type="hidden" name="section" value="email-card" />
+
+                  <label for="email">Email baru</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ profile_email }}"
+                    placeholder="nama@email.com"
+                    required
+                  />
+
+                  <p class="helper-text">Email baru akan menjadi identitas login Anda berikutnya.</p>
+                  <button type="submit" class="btn btn-primary">Simpan email</button>
+                </form>
+              </article>
+
+              <article class="panel profile-editor-panel" data-editor-panel="password-card" hidden>
+                <div class="panel-heading">
+                  <h3>Ganti Password</h3>
+                  <p>Masukkan password saat ini lalu tentukan password baru yang lebih aman.</p>
+                </div>
+
+                <form method="post" class="profile-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_password" />
+                  <input type="hidden" name="section" value="password-card" />
+
+                  <div class="form-grid">
+                    <div>
+                      <label for="currentPassword">Password saat ini</label>
+                      <input
+                        type="password"
+                        id="currentPassword"
+                        name="current_password"
+                        placeholder="Masukkan password saat ini"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label for="newPassword">Password baru</label>
+                      <input
+                        type="password"
+                        id="newPassword"
+                        name="new_password"
+                        placeholder="Masukkan password baru"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label for="confirmPassword">Konfirmasi password baru</label>
+                      <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirm_password"
+                        placeholder="Ulangi password baru"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary">Simpan password</button>
+                </form>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="camera-modal" id="cameraModal" hidden aria-hidden="true">
+        <div class="camera-modal__backdrop" data-camera-close></div>
+        <div
+          class="camera-modal__panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cameraModalTitle"
+        >
+          <div class="camera-modal__header">
+            <div>
+              <span class="camera-modal__eyebrow" id="cameraStepBadge">Langkah 1 dari 2</span>
+              <h4 id="cameraModalTitle">Ambil foto profil</h4>
+              <p id="cameraModalDescription">Posisikan wajah di dalam bingkai bulat lalu tekan tombol Take foto saat sudah siap.</p>
+            </div>
+            <button type="button" class="camera-modal__close" id="closeCameraButton" aria-label="Tutup kamera">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="camera-modal__viewport" id="cameraViewport">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div class="camera-modal__mask" aria-hidden="true"></div>
+            <canvas id="cameraCanvas" hidden></canvas>
+            <div class="camera-modal__status" id="cameraStatus">
+              Menyiapkan kamera...
+            </div>
+          </div>
+
+          <div class="camera-modal__crop-shell" id="cameraCropShell" hidden>
+            <div class="camera-modal__crop-stage" id="cameraCropStage">
+              <img id="cameraSnapshot" alt="Hasil crop foto profil" draggable="false" />
+              <div class="camera-modal__mask camera-modal__mask--crop" aria-hidden="true"></div>
+            </div>
+
+            <div class="camera-modal__crop-controls">
+              <label for="cameraZoomRange">Customize crop bulat</label>
+              <input type="range" id="cameraZoomRange" min="100" max="300" step="1" value="100" />
+              <p>Geser foto di dalam lingkaran untuk mengatur posisi, lalu tekan Simpan jika hasilnya sudah pas.</p>
+            </div>
+          </div>
+
+          <div class="camera-modal__actions">
+            <button type="button" class="btn btn-secondary" id="cameraCancelButton">Batal</button>
+            <button type="button" class="btn btn-primary" id="cameraCaptureButton">Take foto</button>
+            <button type="button" class="btn btn-primary" id="cameraSaveButton" hidden>Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const profileModal = document.getElementById('profileModal');
+    const profileEditorModal = document.getElementById('profileEditorModal');
+    const openProfileModalButton = document.getElementById('openProfileModalButton');
+    const closeProfileModalButton = document.getElementById('closeProfileModalButton');
+    const profileCloseAreas = document.querySelectorAll('[data-profile-close]');
+    const closeProfileEditorButton = document.getElementById('closeProfileEditorButton');
+    const backToProfileMenuButton = document.getElementById('backToProfileMenuButton');
+    const editorCloseAreas = document.querySelectorAll('[data-editor-close]');
+    const profileOptionButtons = document.querySelectorAll('[data-open-editor]');
+    const profileEditorPanels = document.querySelectorAll('[data-editor-panel]');
+    const profileEditorEyebrow = document.getElementById('profileEditorEyebrow');
+    const profileEditorModalTitle = document.getElementById('profileEditorModalTitle');
+    const profileEditorModalDescription = document.getElementById('profileEditorModalDescription');
+    const photoForm = document.getElementById('photoForm');
+    const profilePictureInput = document.getElementById('profilePictureInput');
+    const openUploadButton = document.getElementById('openUploadButton');
+    const openCameraButton = document.getElementById('openCameraButton');
+    const cameraModal = document.getElementById('cameraModal');
+    const closeCameraButton = document.getElementById('closeCameraButton');
+    const cameraCancelButton = document.getElementById('cameraCancelButton');
+    const cameraCaptureButton = document.getElementById('cameraCaptureButton');
+    const cameraSaveButton = document.getElementById('cameraSaveButton');
+    const cameraViewport = document.getElementById('cameraViewport');
+    const cameraCropShell = document.getElementById('cameraCropShell');
+    const cameraCropStage = document.getElementById('cameraCropStage');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const cameraSnapshot = document.getElementById('cameraSnapshot');
+    const cameraCanvas = document.getElementById('cameraCanvas');
+    const cameraStatus = document.getElementById('cameraStatus');
+    const cameraStepBadge = document.getElementById('cameraStepBadge');
+    const cameraModalDescription = document.getElementById('cameraModalDescription');
+    const cameraZoomRange = document.getElementById('cameraZoomRange');
+    const cameraCloseAreas = document.querySelectorAll('[data-camera-close]');
+    const profileEditorConfigs = {
+      'photo-card': {
+        eyebrow: 'Foto profil',
+        title: 'Ganti foto profil',
+        description: 'Ambil foto baru lewat kamera atau upload gambar dari perangkat Anda.',
+      },
+      'name-card': {
+        eyebrow: 'Nama akun',
+        title: 'Ganti nama',
+        description: 'Perbarui nama lengkap yang tampil di halaman profil Anda.',
+      },
+      'email-card': {
+        eyebrow: 'Email login',
+        title: 'Ganti email',
+        description: 'Masukkan email baru yang akan dipakai untuk login ke sistem.',
+      },
+      'password-card': {
+        eyebrow: 'Keamanan akun',
+        title: 'Ganti password',
+        description: 'Masukkan password saat ini lalu tentukan password baru yang lebih aman.',
+      },
+    };
+    const profileSectionIds = new Set(Object.keys(profileEditorConfigs));
+    const initialHash = window.location.hash.replace('#', '');
+    const hasProfileMessages = Boolean(document.querySelector('.profile-message-stack'));
+
+    let cameraStream = null;
+    let cameraMode = 'camera';
+    let snapshotUrl = '';
+    let activePointerId = null;
+    const cropState = {
+      baseWidth: 0,
+      baseHeight: 0,
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      startOffsetX: 0,
+      startOffsetY: 0,
+      startX: 0,
+      startY: 0,
+    };
+
+    const syncBodyModalState = () => {
+      const shouldLockScroll = [profileModal, profileEditorModal, cameraModal].some(
+        (modal) => modal && !modal.hidden,
+      );
+      document.body.classList.toggle('modal-open', shouldLockScroll);
+    };
+
+    const openProfileModal = () => {
+      profileModal.hidden = false;
+      profileModal.setAttribute('aria-hidden', 'false');
+      syncBodyModalState();
+    };
+
+    const closeProfileModal = () => {
+      profileModal.hidden = true;
+      profileModal.setAttribute('aria-hidden', 'true');
+      syncBodyModalState();
+    };
+
+    const clearInitialHash = () => {
+      if (profileSectionIds.has(initialHash) && window.history.replaceState) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      }
+    };
+
+    const setActiveEditorPanel = (sectionId) => {
+      profileEditorPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.editorPanel !== sectionId;
+      });
+    };
+
+    const openEditorModal = (sectionId) => {
+      const config = profileEditorConfigs[sectionId];
+      if (!config) {
+        return;
+      }
+
+      setActiveEditorPanel(sectionId);
+      profileEditorEyebrow.textContent = config.eyebrow;
+      profileEditorModalTitle.textContent = config.title;
+      profileEditorModalDescription.textContent = config.description;
+
+      closeProfileModal();
+      profileEditorModal.hidden = false;
+      profileEditorModal.setAttribute('aria-hidden', 'false');
+      syncBodyModalState();
+    };
+
+    const closeEditorModal = () => {
+      if (!cameraModal.hidden) {
+        closeCameraModal();
+      }
+
+      profileEditorModal.hidden = true;
+      profileEditorModal.setAttribute('aria-hidden', 'true');
+      profileEditorPanels.forEach((panel) => {
+        panel.hidden = true;
+      });
+      syncBodyModalState();
+    };
+
+    const returnToProfileMenu = () => {
+      closeEditorModal();
+      openProfileModal();
+    };
+
+    const setCameraStatus = (message, shouldShow = true) => {
+      cameraStatus.textContent = message;
+      cameraStatus.hidden = !shouldShow;
+    };
+
+    const revokeSnapshotUrl = () => {
+      if (snapshotUrl) {
+        URL.revokeObjectURL(snapshotUrl);
+        snapshotUrl = '';
+      }
+    };
+
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+    const stopCameraStream = () => {
+      if (!cameraStream) {
+        return;
+      }
+
+      cameraStream.getTracks().forEach((track) => track.stop());
+      cameraStream = null;
+      cameraVideo.srcObject = null;
+    };
+
+    const setCameraMode = (mode) => {
+      cameraMode = mode;
+      const isCropMode = mode === 'crop';
+
+      cameraViewport.hidden = isCropMode;
+      cameraCropShell.hidden = !isCropMode;
+      cameraCaptureButton.hidden = isCropMode;
+      cameraSaveButton.hidden = !isCropMode;
+      cameraSaveButton.disabled = false;
+      cameraStepBadge.textContent = isCropMode ? 'Langkah 2 dari 2' : 'Langkah 1 dari 2';
+      cameraModalDescription.textContent = isCropMode
+        ? 'Geser dan zoom foto di dalam crop bulat, lalu tekan Simpan jika hasilnya sudah pas.'
+        : 'Posisikan wajah di dalam bingkai bulat lalu tekan tombol Take foto saat sudah siap.';
+
+      if (isCropMode) {
+        setCameraStatus('', false);
+      }
+    };
+
+    const resetCropState = () => {
+      cropState.baseWidth = 0;
+      cropState.baseHeight = 0;
+      cropState.scale = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      cropState.startOffsetX = 0;
+      cropState.startOffsetY = 0;
+      cropState.startX = 0;
+      cropState.startY = 0;
+      activePointerId = null;
+      cameraZoomRange.value = '100';
+      cameraCropStage.classList.remove('is-dragging');
+    };
+
+    const renderCropPreview = () => {
+      if (!cameraSnapshot.naturalWidth || !cameraSnapshot.naturalHeight) {
+        return;
+      }
+
+      const stageSize = cameraCropStage.clientWidth;
+      if (!stageSize) {
+        return;
+      }
+
+      const renderedWidth = cropState.baseWidth * cropState.scale;
+      const renderedHeight = cropState.baseHeight * cropState.scale;
+      const maxOffsetX = Math.max(0, (renderedWidth - stageSize) / 2);
+      const maxOffsetY = Math.max(0, (renderedHeight - stageSize) / 2);
+
+      cropState.offsetX = clamp(cropState.offsetX, -maxOffsetX, maxOffsetX);
+      cropState.offsetY = clamp(cropState.offsetY, -maxOffsetY, maxOffsetY);
+
+      cameraSnapshot.style.width = `${renderedWidth}px`;
+      cameraSnapshot.style.height = `${renderedHeight}px`;
+      cameraSnapshot.style.transform = `translate(-50%, -50%) translate(${cropState.offsetX}px, ${cropState.offsetY}px)`;
+    };
+
+    const initializeCropPreview = () => {
+      const stageSize = cameraCropStage.clientWidth;
+      if (!stageSize || !cameraSnapshot.naturalWidth || !cameraSnapshot.naturalHeight) {
+        return;
+      }
+
+      const coverScale = Math.max(
+        stageSize / cameraSnapshot.naturalWidth,
+        stageSize / cameraSnapshot.naturalHeight,
+      );
+
+      resetCropState();
+      cropState.baseWidth = cameraSnapshot.naturalWidth * coverScale;
+      cropState.baseHeight = cameraSnapshot.naturalHeight * coverScale;
+      renderCropPreview();
+    };
+
+    const resetCameraPreview = () => {
+      revokeSnapshotUrl();
+      cameraSnapshot.removeAttribute('src');
+      cameraCaptureButton.hidden = false;
+      cameraCaptureButton.disabled = false;
+      cameraSaveButton.hidden = true;
+      resetCropState();
+      setCameraMode('camera');
+      setCameraStatus('Menyiapkan kamera...');
+    };
+
+    const closeCameraModal = () => {
+      stopCameraStream();
+      resetCameraPreview();
+      cameraModal.hidden = true;
+      cameraModal.setAttribute('aria-hidden', 'true');
+      syncBodyModalState();
+    };
+
+    const openCameraModal = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        resetCameraPreview();
+        setCameraStatus('Browser ini tidak mendukung akses kamera.', true);
+        cameraModal.hidden = false;
+        cameraModal.setAttribute('aria-hidden', 'false');
+        cameraCaptureButton.disabled = true;
+        cameraModalDescription.textContent = 'Perangkat ini tidak bisa membuka kamera dari browser.';
+        syncBodyModalState();
+        return;
+      }
+
+      stopCameraStream();
+      resetCameraPreview();
+      cameraModal.hidden = false;
+      cameraModal.setAttribute('aria-hidden', 'false');
+      syncBodyModalState();
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'user',
+          },
+          audio: false,
+        });
+
+        cameraVideo.srcObject = cameraStream;
+        await cameraVideo.play();
+        setCameraMode('camera');
+        setCameraStatus('', false);
+      } catch (error) {
+        cameraCaptureButton.disabled = true;
+        cameraModalDescription.textContent = 'Pastikan izin kamera di browser sudah aktif, lalu coba lagi.';
+        setCameraStatus('Kamera tidak bisa diakses. Pastikan izin kamera diaktifkan di browser.', true);
+      }
+    };
+
+    const assignCapturedFile = (file) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      profilePictureInput.files = dataTransfer.files;
+    };
+
+    const capturePhoto = () => {
+      const width = cameraVideo.videoWidth;
+      const height = cameraVideo.videoHeight;
+
+      if (!width || !height) {
+        setCameraStatus('Kamera belum siap. Coba tunggu sebentar lalu ulangi.', true);
+        return;
+      }
+
+      cameraCanvas.width = width;
+      cameraCanvas.height = height;
+
+      const context = cameraCanvas.getContext('2d');
+      context.save();
+      context.translate(width, 0);
+      context.scale(-1, 1);
+      context.drawImage(cameraVideo, 0, 0, width, height);
+      context.restore();
+
+      cameraCanvas.toBlob((blob) => {
+        if (!blob) {
+          setCameraStatus('Foto gagal diproses. Coba jepret ulang.', true);
+          return;
+        }
+
+        revokeSnapshotUrl();
+        snapshotUrl = URL.createObjectURL(blob);
+        cameraSnapshot.onload = () => {
+          setCameraMode('crop');
+          requestAnimationFrame(() => {
+            initializeCropPreview();
+          });
+        };
+        cameraSnapshot.src = snapshotUrl;
+        stopCameraStream();
+      }, 'image/jpeg', 0.92);
+    };
+
+    const saveCroppedPhoto = () => {
+      if (!cameraSnapshot.naturalWidth || !cameraSnapshot.naturalHeight) {
+        return;
+      }
+
+      const stageSize = cameraCropStage.clientWidth;
+      const renderedWidth = cropState.baseWidth * cropState.scale;
+      const renderedHeight = cropState.baseHeight * cropState.scale;
+      const displayLeft = ((stageSize - renderedWidth) / 2) + cropState.offsetX;
+      const displayTop = ((stageSize - renderedHeight) / 2) + cropState.offsetY;
+      const sourceX = clamp((-displayLeft * cameraSnapshot.naturalWidth) / renderedWidth, 0, cameraSnapshot.naturalWidth);
+      const sourceY = clamp((-displayTop * cameraSnapshot.naturalHeight) / renderedHeight, 0, cameraSnapshot.naturalHeight);
+      const sourceWidth = clamp((stageSize * cameraSnapshot.naturalWidth) / renderedWidth, 1, cameraSnapshot.naturalWidth - sourceX);
+      const sourceHeight = clamp((stageSize * cameraSnapshot.naturalHeight) / renderedHeight, 1, cameraSnapshot.naturalHeight - sourceY);
+      const outputSize = 720;
+
+      cameraSaveButton.disabled = true;
+      cameraCanvas.width = outputSize;
+      cameraCanvas.height = outputSize;
+
+      const context = cameraCanvas.getContext('2d');
+      context.clearRect(0, 0, outputSize, outputSize);
+      context.save();
+      context.beginPath();
+      context.arc(outputSize / 2, outputSize / 2, outputSize / 2, 0, Math.PI * 2);
+      context.closePath();
+      context.clip();
+      context.drawImage(
+        cameraSnapshot,
+        sourceX,
+        sourceY,
+        sourceWidth,
+        sourceHeight,
+        0,
+        0,
+        outputSize,
+        outputSize,
+      );
+      context.restore();
+
+      cameraCanvas.toBlob((blob) => {
+        cameraSaveButton.disabled = false;
+
+        if (!blob) {
+          return;
+        }
+
+        const croppedFile = new File([blob], `profile-camera-${Date.now()}.png`, {
+          type: 'image/png',
+        });
+
+        assignCapturedFile(croppedFile);
+        closeCameraModal();
+        photoForm.submit();
+      }, 'image/png');
+    };
+
+    const beginCropDrag = (event) => {
+      if (cameraMode !== 'crop' || !cameraSnapshot.getAttribute('src')) {
+        return;
+      }
+
+      activePointerId = event.pointerId;
+      cropState.startX = event.clientX;
+      cropState.startY = event.clientY;
+      cropState.startOffsetX = cropState.offsetX;
+      cropState.startOffsetY = cropState.offsetY;
+      cameraCropStage.classList.add('is-dragging');
+      if (cameraCropStage.setPointerCapture) {
+        cameraCropStage.setPointerCapture(event.pointerId);
+      }
+      event.preventDefault();
+    };
+
+    const moveCropDrag = (event) => {
+      if (cameraMode !== 'crop' || activePointerId !== event.pointerId) {
+        return;
+      }
+
+      cropState.offsetX = cropState.startOffsetX + (event.clientX - cropState.startX);
+      cropState.offsetY = cropState.startOffsetY + (event.clientY - cropState.startY);
+      renderCropPreview();
+    };
+
+    const endCropDrag = (event) => {
+      if (activePointerId !== event.pointerId) {
+        return;
+      }
+
+      activePointerId = null;
+      cameraCropStage.classList.remove('is-dragging');
+
+      if (cameraCropStage.hasPointerCapture && cameraCropStage.hasPointerCapture(event.pointerId)) {
+        cameraCropStage.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    openProfileModalButton.addEventListener('click', () => {
+      openProfileModal();
+    });
+
+    closeProfileModalButton.addEventListener('click', () => {
+      closeProfileModal();
+    });
+
+    profileCloseAreas.forEach((area) => {
+      area.addEventListener('click', () => {
+        closeProfileModal();
+      });
+    });
+
+    closeProfileEditorButton.addEventListener('click', () => {
+      closeEditorModal();
+    });
+
+    backToProfileMenuButton.addEventListener('click', () => {
+      returnToProfileMenu();
+    });
+
+    editorCloseAreas.forEach((area) => {
+      area.addEventListener('click', () => {
+        closeEditorModal();
+      });
+    });
+
+    profileOptionButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        openEditorModal(button.dataset.openEditor);
+      });
+    });
+
+    openUploadButton.addEventListener('click', () => {
+      profilePictureInput.click();
+    });
+
+    openCameraButton.addEventListener('click', () => {
+      openCameraModal();
+    });
+
+    profilePictureInput.addEventListener('change', () => {
+      if (profilePictureInput.files && profilePictureInput.files.length > 0) {
+        photoForm.submit();
+      }
+    });
+
+    cameraCaptureButton.addEventListener('click', () => {
+      capturePhoto();
+    });
+
+    cameraSaveButton.addEventListener('click', () => {
+      saveCroppedPhoto();
+    });
+
+    closeCameraButton.addEventListener('click', () => {
+      closeCameraModal();
+    });
+
+    cameraCancelButton.addEventListener('click', () => {
+      if (cameraMode === 'crop') {
+        openCameraModal();
+        return;
+      }
+
+      closeCameraModal();
+    });
+
+    cameraZoomRange.addEventListener('input', () => {
+      cropState.scale = Number(cameraZoomRange.value) / 100;
+      renderCropPreview();
+    });
+
+    cameraCropStage.addEventListener('pointerdown', beginCropDrag);
+    cameraCropStage.addEventListener('pointermove', moveCropDrag);
+    cameraCropStage.addEventListener('pointerup', endCropDrag);
+    cameraCropStage.addEventListener('pointercancel', endCropDrag);
+
+    cameraCloseAreas.forEach((area) => {
+      area.addEventListener('click', () => {
+        closeCameraModal();
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !cameraModal.hidden) {
+        if (cameraMode === 'crop') {
+          openCameraModal();
+          return;
+        }
+
+        closeCameraModal();
+        return;
+      }
+
+      if (event.key === 'Escape' && !profileEditorModal.hidden) {
+        closeEditorModal();
+        return;
+      }
+
+      if (event.key === 'Escape' && !profileModal.hidden) {
+        closeProfileModal();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (cameraMode === 'crop' && cameraSnapshot.getAttribute('src')) {
+        requestAnimationFrame(() => {
+          initializeCropPreview();
+        });
+      }
+    });
+
+    if (profileSectionIds.has(initialHash)) {
+      openEditorModal(initialHash);
+      clearInitialHash();
+    } else if (hasProfileMessages) {
+      openProfileModal();
+      clearInitialHash();
+    }
+  </script>
+</body>
+</html>

@@ -11,42 +11,7 @@
   <link rel="stylesheet" href="{% versioned_static 'implementation-log2.css' %}">
 </head>
 <body>
-  <header class="page-header">
-    <div class="header-container">
-      <div class="brand">
-        <a href="{% url 'menu_fitur' %}" class="back-button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-        </a>
-        <div class="brand-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75h6l3.75 3.75v12A1.5 1.5 0 0115.75 21h-8.5a1.5 1.5 0 01-1.5-1.5v-14A1.5 1.5 0 017.25 4h.25z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 3.75V7.5h3.75"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 11.25h6.5M8.25 14.25h6.5M8.25 17.25h4.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>System Implementation Platform</h1>
-          <p>Dashboard Monitoring</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="notification-bell" title="Notifikasi" aria-label="Notifikasi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25H8.25m7.5 0a3.75 3.75 0 01-7.5 0m7.5 0h2.177c1.02 0 1.597-1.167.98-1.98A7.48 7.48 0 0117.25 10.5V9.75a5.25 5.25 0 00-10.5 0v.75a7.48 7.48 0 01-1.657 4.77c-.617.813-.04 1.98.98 1.98H8.25"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 4.8a1.5 1.5 0 013 0"/>
-          </svg>
-        </button>
-        <a href="{% url 'profile_page' %}" class="user-box profile-link" title="Buka profile page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-          </svg>
-          <span>{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</span>
-        </a>
-      </div>
-    </div>
-  </header>
+  {% include 'includes/header.html' %}
 
   <div class="stats-bar">
     <div class="stats-container">
@@ -90,8 +55,8 @@
             </select>
           </div>
           <div class="filter-actions">
-            <button onclick="applyFilter()" class="btn-filter-apply">Filter</button>
-            <button onclick="resetFilter()" class="btn-filter-reset">Reset</button>
+            <button type="button" onclick="applyFilter()" class="btn-filter-apply">Filter</button>
+            <button type="button" onclick="resetFilter()" class="btn-filter-reset">Reset</button>
           </div>
         </div>
 
@@ -125,7 +90,7 @@
       <h3>Detail Implementasi</h3>
       <div id="detailContent"></div>
       <div class="modal-actions">
-        <button class="btn-secondary" id="btnCloseDetail">Tutup</button>
+        <button type="button" class="btn-secondary" id="btnCloseDetail">Tutup</button>
       </div>
     </div>
   </div>
@@ -213,7 +178,7 @@
           <td><span class="hasil ${escapeHtml(log.hasil)}">${formatText(formatStatusLabel(log.hasil))}</span></td>
           <td>
             <div class="action-group">
-              <button onclick="viewDetail(${log.id})" class="btn-icon" title="Detail">👁️</button>
+              <button type="button" onclick="viewDetail(${log.id})" class="btn-icon" title="Detail">👁️</button>
             </div>
           </td>
         </tr>

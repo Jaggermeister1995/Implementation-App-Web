@@ -35,6 +35,35 @@ DUMMY_PROJECTS = [
         "deadline": "2026-12-31",
         "tim": "Tim MLOps B",
         "anggota": 4,
+        "refined_at": "2026-06-19 17:00:00",
+        "refined_by": "Divisi Intelligence Creation",
+        "refinement_status": "Selesai",
+    },
+    {
+        "id": "PRJ-2024-001",
+        "created_at": "2026-05-11",
+        "nama": "Sistem Deteksi Anomali Transaksi (PRJ-2024-001)",
+        "deskripsi": "Project deteksi anomali pada transaksi keuangan secara real-time menggunakan model machine learning isolation forest.",
+        "status": "completed",
+        "deadline": "2026-06-30",
+        "tim": "Tim Security AI",
+        "anggota": 3,
+        "refined_at": "2026-06-19 17:10:00",
+        "refined_by": "Divisi Security & Compliance",
+        "refinement_status": "Selesai",
+    },
+    {
+        "id": "PRJ-2025-002",
+        "created_at": "2025-03-01",
+        "nama": "Sistem Rekomendasi E-Commerce (PRJ-2025-002)",
+        "deskripsi": "Sistem rekomendasi hybrid berbasis collaborative filtering dan content-based filtering untuk produk retail skala besar.",
+        "status": "active",
+        "deadline": "2025-09-30",
+        "tim": "Tim Rekomendasi & Personalization",
+        "anggota": 6,
+        "refined_at": "2026-06-19 17:15:00",
+        "refined_by": "Divisi Data Intelligence",
+        "refinement_status": "Selesai",
     },
 ]
 
@@ -519,7 +548,12 @@ def project_report(request):
 @login_required
 @require_project
 def menu_fitur(request):
-    return render(request, "menu-fitur.html")
+    active_project_id = request.session.get("project_id", "").strip()
+    active_project_name = request.session.get("project_name", "").strip() or active_project_id
+    return render(request, "menu-fitur.html", {
+        "active_project_id": active_project_id,
+        "active_project_name": active_project_name,
+    })
 
 
 @login_required
@@ -1044,6 +1078,8 @@ def create_transaction_api(request):
             if ts_raw:
                 try:
                     ts = datetime.fromisoformat(ts_raw)
+                    if timezone.is_naive(ts):
+                        ts = timezone.make_aware(ts)
                 except ValueError:
                     ts = None
             t = ModelTransaction.objects.create(
@@ -1059,7 +1095,7 @@ def create_transaction_api(request):
                 sumber_data=data.get("sumber_data", ""),
                 waktu_inferensi_ms=data.get("waktu_inferensi_ms"),
                 konteks_permintaan=data.get("konteks_permintaan", ""),
-                timestamp_transaksi=ts or datetime.now(),
+                timestamp_transaksi=ts or timezone.now(),
             )
             return JsonResponse({"message": "success", "id": t.id})
         except Exception as e:

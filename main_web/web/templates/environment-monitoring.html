@@ -13,42 +13,7 @@
 </head>
 <body>
 
-  <header class="page-header">
-    <div class="header-container">
-      <div class="brand">
-        <a href="{% url 'menu_fitur' %}" class="back-button" aria-label="Kembali ke menu fitur">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-        </a>
-        <div class="brand-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75h6l3.75 3.75v12A1.5 1.5 0 0115.75 21h-8.5a1.5 1.5 0 01-1.5-1.5v-14A1.5 1.5 0 017.25 4h.25z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 3.75V7.5h3.75"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 11.25h6.5M8.25 14.25h6.5M8.25 17.25h4.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>System Implementation Platform</h1>
-          <p>Dashboard Monitoring</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="notification-bell" title="Notifikasi" aria-label="Notifikasi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25H8.25m7.5 0a3.75 3.75 0 01-7.5 0m7.5 0h2.177c1.02 0 1.597-1.167.98-1.98A7.48 7.48 0 0117.25 10.5V9.75a5.25 5.25 0 00-10.5 0v.75a7.48 7.48 0 01-1.657 4.77c-.617.813-.04 1.98.98 1.98H8.25"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 4.8a1.5 1.5 0 013 0"/>
-          </svg>
-        </button>
-        <a href="{% url 'profile_page' %}" class="user-box profile-link" title="Buka profile page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-          </svg>
-          <span>{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</span>
-        </a>
-      </div>
-    </div>
-  </header>
+  {% include 'includes/header.html' %}
 
   <div class="stats-bar">
     <div class="stats-container">
@@ -90,10 +55,7 @@
           <h2>Riwayat Data Lingkungan</h2>
         </div>
 
-        <div class="chart-note">
-          <span>Mode read-only untuk monitoring.</span>
-          <span>Data saat ini berasal dari database lokal (dummy) sebelum integrasi API eksternal aktif.</span>
-        </div>
+
 
         <div class="charts-layout">
           <section class="chart-panel chart-panel-wide">
@@ -154,7 +116,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3>Detail Record Lingkungan</h3>
-        <button class="modal-close" id="btnCloseDetail" aria-label="Tutup detail">
+        <button type="button" class="modal-close" id="btnCloseDetail" aria-label="Tutup detail">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -477,7 +439,7 @@
           <td>${item.uptime || '-'}</td>
           <td>
             <div class="action-group">
-              <button onclick="viewDetail(${item.id})" class="btn-icon btn-view" title="Detail">
+              <button type="button" onclick="viewDetail(${item.id})" class="btn-icon btn-view" title="Detail">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               </button>
             </div>

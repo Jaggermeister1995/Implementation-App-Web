@@ -13,42 +13,7 @@
 </head>
 <body>
 
-  <header class="page-header">
-    <div class="header-container">
-      <div class="brand">
-        <a href="{% url 'menu_fitur' %}" class="back-button" aria-label="Kembali ke menu fitur">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-        </a>
-        <div class="brand-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75h6l3.75 3.75v12A1.5 1.5 0 0115.75 21h-8.5a1.5 1.5 0 01-1.5-1.5v-14A1.5 1.5 0 017.25 4h.25z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 3.75V7.5h3.75"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 11.25h6.5M8.25 14.25h6.5M8.25 17.25h4.5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>System Implementation Platform</h1>
-          <p>Dashboard Monitoring</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="notification-bell" title="Notifikasi" aria-label="Notifikasi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25H8.25m7.5 0a3.75 3.75 0 01-7.5 0m7.5 0h2.177c1.02 0 1.597-1.167.98-1.98A7.48 7.48 0 0117.25 10.5V9.75a5.25 5.25 0 00-10.5 0v.75a7.48 7.48 0 01-1.657 4.77c-.617.813-.04 1.98.98 1.98H8.25"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 4.8a1.5 1.5 0 013 0"/>
-          </svg>
-        </button>
-        <a href="{% url 'profile_page' %}" class="user-box profile-link" title="Buka profile page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-          </svg>
-          <span>{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</span>
-        </a>
-      </div>
-    </div>
-  </header>
+  {% include 'includes/header.html' %}
 
   <div class="stats-bar">
     <div class="stats-container">
@@ -76,7 +41,7 @@
       <div class="card">
         <div class="card-header">
           <h2>Daftar Catatan Maintenance</h2>
-          <button class="btn-primary" id="btnTambah">
+          <button type="button" class="btn-primary" id="btnTambah">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -96,8 +61,8 @@
             </select>
           </div>
           <div class="filter-actions">
-            <button onclick="applyFilter()" class="btn-filter-apply">Filter</button>
-            <button onclick="resetFilter()" class="btn-filter-reset">Reset</button>
+            <button type="button" onclick="applyFilter()" class="btn-filter-apply">Filter</button>
+            <button type="button" onclick="resetFilter()" class="btn-filter-reset">Reset</button>
           </div>
         </div>
 
@@ -127,7 +92,7 @@
     <div class="modal modal-form">
       <div class="modal-header">
         <h3 id="modalTitle">Tambah Catatan Maintenance</h3>
-        <button class="modal-close" id="btnClose" aria-label="Tutup modal">
+        <button type="button" class="modal-close" id="btnClose" aria-label="Tutup modal">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -186,7 +151,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3>Detail Catatan</h3>
-        <button class="modal-close" id="btnCloseDetail" aria-label="Tutup detail">
+        <button type="button" class="modal-close" id="btnCloseDetail" aria-label="Tutup detail">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -307,13 +272,13 @@
           <td><span class="badge ${sc.cls}">${sc.label}</span></td>
           <td>
             <div class="action-group">
-              <button onclick="viewDetail(${item.id})" class="btn-icon btn-view" title="Detail">
+              <button type="button" onclick="viewDetail(${item.id})" class="btn-icon btn-view" title="Detail">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               </button>
-              <button onclick="editItem(${item.id})" class="btn-icon btn-edit" title="Edit">
+              <button type="button" onclick="editItem(${item.id})" class="btn-icon btn-edit" title="Edit">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
               </button>
-              <button onclick="deleteItem(${item.id})" class="btn-icon btn-delete" title="Hapus">
+              <button type="button" onclick="deleteItem(${item.id})" class="btn-icon btn-delete" title="Hapus">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
               </button>
             </div>

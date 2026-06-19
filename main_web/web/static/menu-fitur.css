@@ -52,6 +52,36 @@ svg {
   gap: 16px;
 }
 
+.menu-back-button {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.menu-back-button:hover,
+.menu-back-button:focus-visible {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #2563eb;
+  transform: translateX(-2px);
+  outline: none;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.16);
+}
+
+.menu-back-button svg {
+  width: 20px;
+  height: 20px;
+}
+
 .brand-icon {
   width: 46px;
   height: 46px;
@@ -259,9 +289,20 @@ svg {
 
 .status-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.status-pill-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.status-pill-group .status-kicker {
+  margin: 0;
 }
 
 .status-kicker {
@@ -426,24 +467,6 @@ svg {
   font-weight: 500;
 }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 5px 12px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.status-badge.active {
-  background: #dcfce7;
-  color: #15803d;
-}
-
 .feature-arrow {
   color: #94a3b8;
   font-size: 28px;
@@ -508,13 +531,15 @@ svg {
     gap: 12px;
   }
 
+  .status-pill-group {
+    flex-direction: row;
+    align-items: center;
+  }
+
   .project-status-pill {
     width: fit-content;
   }
 
-  .status-badge {
-    display: none;
-  }
 }
 
 @media (max-width: 480px) {

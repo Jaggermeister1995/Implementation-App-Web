@@ -1,18 +1,18 @@
-/* Performance Monitoring — indigo/blue accent */
+/* Performance Monitoring — maroon/rose accent */
 @import url('./feature-base.css');
 
 :root {
-  --primary: #4f46e5;
-  --primary-light: #e0e7ff;
-  --primary-dark: #4338ca;
+  --primary: #e11d48;
+  --primary-light: #ffe4e6;
+  --primary-dark: #9f1239;
 }
 
 .stat-card { border-top: 3px solid var(--primary-light); }
 .stat-number { color: var(--primary); }
 .brand-icon {
-  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+  background: linear-gradient(135deg, #fff1f2, #ffe4e6);
   color: var(--primary);
-  border-color: #c7d2fe;
+  border-color: #fda4af;
 }
 
 .profile-link {
@@ -27,12 +27,12 @@
 
 .profile-link:hover,
 .profile-link:focus-visible {
-  border-color: #c7d2fe;
-  background: #eef2ff;
+  border-color: #fda4af;
+  background: #fff1f2;
   color: var(--primary);
   transform: translateY(-1px);
   outline: none;
-  box-shadow: 0 12px 24px rgba(79, 70, 229, 0.16);
+  box-shadow: 0 12px 24px rgba(225, 29, 72, 0.16);
 }
 
 .notification-bell {
@@ -53,12 +53,12 @@
 
 .notification-bell:hover,
 .notification-bell:focus-visible {
-  border-color: #c7d2fe;
-  background: #eef2ff;
+  border-color: #fda4af;
+  background: #fff1f2;
   color: var(--primary);
   transform: translateY(-1px);
   outline: none;
-  box-shadow: 0 12px 24px rgba(79, 70, 229, 0.16);
+  box-shadow: 0 12px 24px rgba(225, 29, 72, 0.16);
 }
 
 .notification-bell svg {
@@ -67,12 +67,12 @@
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+  background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28);
 }
 
 .btn-primary:hover {
-  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.38);
+  box-shadow: 0 12px 28px rgba(225, 29, 72, 0.38);
 }
 
 .btn-filter-apply {
@@ -80,19 +80,19 @@
   color: var(--primary);
 }
 
-.btn-filter-apply:hover { background: #c7d2fe; }
+.btn-filter-apply:hover { background: #fecdd3; }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
 }
 
 .filter-grid input:focus,
 .filter-grid select:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.08);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.08);
 }
 
 .chart-note {
@@ -271,7 +271,7 @@
   gap: 8px;
   text-align: center;
   padding: 40px 18px;
-  border: 1px dashed rgba(99, 102, 241, 0.26);
+  border: 1px dashed rgba(225, 29, 72, 0.26);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.72);
 }

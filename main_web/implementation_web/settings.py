@@ -10,24 +10,47 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
+import sys
 from datetime import timedelta
 from pathlib import Path
-import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+LOCAL_COMMANDS = {'runserver', 'test'}
+RUNNING_LOCAL_COMMAND = any(command in sys.argv for command in LOCAL_COMMANDS)
+
+
+def env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def env_list(name, default=None):
+    value = os.environ.get(name)
+    if value is None:
+        return list(default or [])
+    return [item.strip() for item in value.split(',') if item.strip()]
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-k!uxk0tz*r%&i0^x@o#t@4apr1i9#lpvt9s4+xap)+47^^_5%9'
+# SECURITY WARNING: set DJANGO_SECRET_KEY to a private value in production.
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'sip-local-development-secret-key-change-before-production-2026',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env_bool('DJANGO_DEBUG', default=RUNNING_LOCAL_COMMAND)
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = env_list(
+    'DJANGO_ALLOWED_HOSTS',
+    ['localhost', '127.0.0.1', '[::1]', '.ngrok-free.app', '.ngrok.io', '.ngrok.app'],
+)
 
 DEFAULT_CSRF_TRUSTED_ORIGINS = [
     'https://*.ngrok-free.app',
@@ -37,14 +60,21 @@ DEFAULT_CSRF_TRUSTED_ORIGINS = [
 
 CSRF_TRUSTED_ORIGINS = [
     *DEFAULT_CSRF_TRUSTED_ORIGINS,
-    *[
-        origin.strip()
-        for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
-        if origin.strip()
-    ],
+    *env_list('CSRF_TRUSTED_ORIGINS'),
 ]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', default=not DEBUG)
+SECURE_HSTS_SECONDS = int(
+    os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '0' if DEBUG else '31536000')
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool(
+    'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS',
+    default=not DEBUG,
+)
+SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', default=not DEBUG)
+SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', default=not DEBUG)
+CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', default=not DEBUG)
 
 
 # Application definition
@@ -147,9 +177,9 @@ STORAGES = {
     },
     'staticfiles': {
         'BACKEND': (
-            'django.contrib.staticfiles.storage.StaticFilesStorage'
-            if DEBUG
-            else 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
+            'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
+            if env_bool('DJANGO_USE_MANIFEST_STATIC', default=False)
+            else 'django.contrib.staticfiles.storage.StaticFilesStorage'
         ),
     },
 }
